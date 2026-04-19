@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transporte Seguro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f0f2f5; }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+    }
+
+    .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 { margin-bottom: 15px; color: #1a1a2e; }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      color: white;
+    }
+
+    .btn-crear   { background: #4CAF50; }
+    .btn-editar  { background: #2196F3; }
+    .btn-eliminar{ background: #f44336; }
+    .btn-buscar  { background: #9c27b0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th {
+      background: #1a1a2e;
+      color: white;
+      padding: 10px;
+      text-align: left;
+    }
+
+    td { padding: 10px; border-bottom: 1px solid #eee; }
+    tr:hover { background: #f9f9f9; }
+
+    .mensaje {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      display: none;
+    }
+    .ok    { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+  </style>
+</head>
+<body>
+
+<header> Gestión de Transporte Seguro</header>
+
+<div class="container">
+
+
+  <div class="card">
+    <h2>Crear Usuario</h2>
+    <input type="text"  id="nombre"    placeholder="Nombre completo">
+    <input type="email" id="correo"    placeholder="Correo electrónico">
+    <input type="text"  id="telefono"  placeholder="Teléfono">
+    <input type="password" id="contrasena" placeholder="Contraseña">
+    <button class="btn-crear" onclick="crearUsuario()">Crear Usuario</button>
+    <div id="msg-crear" class="mensaje"></div>
+  </div>
+
+
+  <div class="card">
+    <h2>Usuarios Registrados</h2>
+    <button class="btn-buscar" onclick="cargarUsuarios()">Actualizar lista</button>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Teléfono</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-usuarios"></tbody>
+    </table>
+  </div>
+
+
+  <div class="card">
+    <h2>Editar Usuario</h2>
+    <input type="number" id="edit-id"       placeholder="ID del usuario a editar">
+    <input type="text"   id="edit-nombre"   placeholder="Nuevo nombre">
+    <input type="email"  id="edit-correo"   placeholder="Nuevo correo">
+    <input type="text"   id="edit-telefono" placeholder="Nuevo teléfono">
+    <button class="btn-editar" onclick="editarUsuario()">Actualizar Usuario</button>
+    <div id="msg-editar" class="mensaje"></div>
+  </div>
+
+
+  <div class="card">
+    <h2>Eliminar Usuario</h2>
+    <input type="number" id="delete-id" placeholder="ID del usuario a eliminar">
+    <button class="btn-eliminar" onclick="eliminarUsuario()">Eliminar Usuario</button>
+    <div id="msg-eliminar" class="mensaje"></div>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api/usuarios';
+
+  function mostrarMensaje(id, texto, tipo) {
+    const el = document.getElementById(id);
+    el.textContent = texto;
+    el.className = 'mensaje ' + tipo;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 3000);
+  }
+
+  async function cargarUsuarios() {
+    const res  = await fetch(API);
+    const data = await res.json();
+    const tbody = document.getElementById('tabla-usuarios');
+    tbody.innerHTML = '';
+    data.forEach(u => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${u.id_usuario}</td>
+          <td>${u.nombre}</td>
+          <td>${u.correo}</td>
+          <td>${u.telefono}</td>
+          <td>
+            <button class="btn-editar" onclick="llenarEditar(${u.id_usuario},'${u.nombre}','${u.correo}','${u.telefono}')">Editar</button>
+            <button class="btn-eliminar" onclick="eliminarRapido(${u.id_usuario})">Eliminar</button>
+          </td>
+        </tr>`;
+    });
+  }
+
+  function llenarEditar(id, nombre, correo, telefono) {
+    document.getElementById('edit-id').value       = id;
+    document.getElementById('edit-nombre').value   = nombre;
+    document.getElementById('edit-correo').value   = correo;
+    document.getElementById('edit-telefono').value = telefono;
+  }
+
+  async function crearUsuario() {
+    const body = {
+      nombre:     document.getElementById('nombre').value,
+      correo:     document.getElementById('correo').value,
+      telefono:   document.getElementById('telefono').value,
+      contrasena: document.getElementById('contrasena').value
+    };
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    mostrarMensaje('msg-crear', data.mensaje || data.error, res.ok ? 'ok' : 'error');
+    if (res.ok) cargarUsuarios();
+  }
+
+  async function editarUsuario() {
+    const id = document.getElementById('edit-id').value;
+    const body = {
+      nombre:   document.getElementById('edit-nombre').value,
+      correo:   document.getElementById('edit-correo').value,
+      telefono: document.getElementById('edit-telefono').value
+    };
+    const res = await fetch(`${API}/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    mostrarMensaje('msg-editar', data.mensaje || data.error, res.ok ? 'ok' : 'error');
+    if (res.ok) cargarUsuarios();
+  }
+
+  async function eliminarUsuario() {
+    const id = document.getElementById('delete-id').value;
+    eliminarRapido(id);
+  }
+
+  async function eliminarRapido(id) {
+    const res  = await fetch(`${API}/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    mostrarMensaje('msg-eliminar', data.mensaje || data.error, res.ok ? 'ok' : 'error');
+    if (res.ok) cargarUsuarios();
+  }
+
+
+  cargarUsuarios();
+</script>
+
+</body>
+</html>

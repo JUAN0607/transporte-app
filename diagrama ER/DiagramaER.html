@@ -1,0 +1,78 @@
+
+<div id="erd2" style="padding: 0.5rem 0; background: white;"></div>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'default',
+  fontFamily: 'Arial, sans-serif',
+  themeVariables: {
+    fontSize: '14px',
+    fontFamily: 'Arial, sans-serif',
+    primaryColor: '#ffffff',
+    primaryTextColor: '#000000',
+    primaryBorderColor: '#000000',
+    lineColor: '#000000',
+    secondaryColor: '#f5f5f5',
+    tertiaryColor: '#ffffff',
+    background: '#ffffff',
+    mainBkg: '#ffffff',
+    nodeBorder: '#000000',
+    clusterBkg: '#ffffff',
+    titleColor: '#000000',
+    edgeLabelBackground: '#ffffff',
+    attributeBackgroundColorEven: '#f9f9f9',
+    attributeBackgroundColorOdd: '#ffffff',
+  },
+});
+const { svg } = await mermaid.render('erd-svg2', `erDiagram
+  USUARIO {
+    int id_usuario PK
+    varchar nombre
+    varchar correo
+    varchar telefono
+    varchar contrasena
+    timestamp fecha_registro
+  }
+  CONDUCTOR {
+    int id_conductor PK
+    varchar nombre
+    varchar licencia
+    varchar telefono
+    varchar estado
+  }
+  VEHICULO {
+    int id_vehiculo PK
+    int id_conductor FK
+    varchar placa
+    varchar marca
+    varchar modelo
+    varchar color
+  }
+  VIAJE {
+    int id_viaje PK
+    int id_usuario FK
+    int id_conductor FK
+    varchar origen
+    varchar destino
+    varchar estado
+    timestamp fecha_hora
+    decimal tarifa
+  }
+  CALIFICACION {
+    int id_calificacion PK
+    int id_viaje FK
+    int id_usuario FK
+    int puntaje
+    text comentario
+    timestamp fecha
+  }
+  USUARIO ||--o{ VIAJE : "solicita"
+  CONDUCTOR ||--o{ VIAJE : "realiza"
+  CONDUCTOR ||--|| VEHICULO : "conduce"
+  VIAJE ||--o{ CALIFICACION : "recibe"
+  USUARIO ||--o{ CALIFICACION : "emite"
+`);
+document.getElementById('erd2').innerHTML = svg;
+</script>
