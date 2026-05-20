@@ -6,6 +6,9 @@ const app     = express();
 //New comment
 
 app.use(cors());
+
+
+
 app.use(express.json());
 
 const usuariosRoutes = require('./src/routes/usuarios');
